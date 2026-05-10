@@ -1,0 +1,55 @@
+1 --> A byte is made of 8 bits, and each bit can only be 0 or 1. 
+With 8 bits, the highest number you can represent is when all 8 bits are 1 — which is "11111111" in binary, equal to 255 in decimal. 
+That's the ceiling for a single byte.
+2850 is way above 255, so it simply doesn't fit. 
+You need at least 12 bits to store it, which means two bytes minimum.
+
+2 --> First, 2850 in binary is: "0000 1011 0010 0010" 
+
+value >> 8 — shift all bits 8 places to the right, the lower 8 bits fall off: "0000 1011 0010 0010"
+Here, we shift right by 8
+"0000 0000 0000 1011"  =  11
+So high = 11
+
+value & 0xFF — 0xFF is 0000 0000 1111 1111. The & keeps only bits where both sides are 1, mask out everything above the lower 8 bits:
+0000 1011 0010 0010   (2850)
+0000 0000 1111 1111   (0xFF)
+-------------------   [AND]
+0000 0000 0010 0010   =  34
+So low = 34
+
+
+3 --> (High << 8) shifts 11 back left by 8 positions, putting it back where it originally was:
+"0000 1011"  → "0000 1011 0000 0000"
+
+That gives us 2816. Now low is 34:
+"0000 0000 0010 0010"
+
+The | (OR) combines them — wherever either side has a 1, the result has a 1:
+0000 1011 0000 0000   (2816)
+0000 0000 0010 0010   (34)
+-------------------   [OR]
+0000 1011 0010 0010   =  2850
+Perfectly reconstructed. Encode split it in half, decode stitches the halves back together.
+
+
+4 --> The total average is the mean of every single value received since the program started. If you've received 500 readings, it averages all 500. It smooths out everything over time.
+The running average of the last 10 only looks at the 10 most recent values and forgets everything older.
+It is Because a sensor can be fine for the first 400 readings but suddenly go crazyy. The total average would barely flinch, those 400 normal values leads average down and hide the problem. 
+The running average catches it immediately because it's only watching what's happening right now. It's the difference between "how has this sensor performed overall" vs "is something wrong at this moment."
+
+
+
+5 --> queue.Queue is designed specifically for communication between threads and is thread-safe.
+When multiple threads use a normal Python list at the same time:
+- one thread may add data
+- another may remove data
+- operations can overlap and cause errors or inconsistent results
+
+queue.Queue prevents this problem by managing access safely between threads.
+It also provides useful features like:
+- waiting automatically until data is available
+- handling synchronization internally
+- avoiding race conditions
+
+So, queue.Queue is safer and more reliable for multithreaded programs, while a plain list can become unstable when accessed by multiple threads together.
